@@ -1,0 +1,23 @@
+<!-- CLIENT SIDE — dark -->
+<lib-card-tables
+  [title]="'Charging Delay Details'"
+  [value]="50"
+  unit="mins"
+  [columnDefs]="columnDefs"
+  [rowData]="rowData"
+  [theme]="'dark'"
+  [filterOptions]="['Shift A', 'Shift B', 'Shift C']"
+  (filterChange)="onFilterChanged($event)">
+</lib-card-tables>
+
+<!-- SERVER SIDE — light -->
+<lib-card-tables
+  [title]="'User Details'"
+  [value]="208"
+  unit="records"
+  [columnDefs]="serverColumnDefs"
+  [datasource]="serverDatasource"
+  [theme]="'light'"
+  [filterOptions]="['All', 'Recent']"
+  (filterChange)="onFilterChanged($event)">
+</lib-card-tables>

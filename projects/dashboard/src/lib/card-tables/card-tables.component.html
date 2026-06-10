@@ -1,0 +1,295 @@
+<div
+  class="w-full rounded-lg p-4 relative"
+  [class.card-dark]="theme === 'dark'"
+  [class.card-light]="theme === 'light'"
+>
+  <!-- HEADER ROW -->
+  <div class="flex items-start justify-between mb-3">
+    <div>
+      <div
+        class="text-sm font-medium tracking-wide"
+        [class.text-gray-400]="theme === 'dark'"
+        [class.text-gray-500]="theme === 'light'"
+      >
+        {{ title }}
+      </div>
+      <div class="mt-0.5 flex items-baseline gap-2">
+        <span
+          class="text-xl font-bold leading-none"
+          [class.text-white]="theme === 'dark'"
+          [class.text-gray-900]="theme === 'light'"
+        >
+          {{ value }}
+        </span>
+        <span
+          class="text-sm"
+          [class.text-gray-400]="theme === 'dark'"
+          [class.text-gray-500]="theme === 'light'"
+        >
+          {{ unit }}
+        </span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <!-- Column Visibility Button -->
+      <div class="relative">
+        <button
+          (click)="toggleVisibilityPanel()"
+          title="Column Visibility"
+          class="p-1.5 rounded transition-colors"
+          [class.text-gray-400]="theme === 'dark'"
+          [class.hover:text-white]="theme === 'dark'"
+          [class.hover:bg-white/10]="theme === 'dark'"
+          [class.text-gray-500]="theme === 'light'"
+          [class.hover:text-gray-900]="theme === 'light'"
+          [class.hover:bg-black/10]="theme === 'light'"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="w-4 h-4"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7"
+            />
+          </svg>
+        </button>
+
+        <div
+          *ngIf="showVisibilityPanel"
+          class="absolute right-0 top-8 z-50 border rounded-lg shadow-xl p-3 min-w-[180px]"
+          [class.bg-gray-800]="theme === 'dark'"
+          [class.border-white/10]="theme === 'dark'"
+          [class.bg-white]="theme === 'light'"
+          [class.border-gray-200]="theme === 'light'"
+        >
+          <div
+            class="text-xs font-semibold mb-2 uppercase tracking-wide"
+            [class.text-gray-400]="theme === 'dark'"
+            [class.text-gray-500]="theme === 'light'"
+          >
+            Columns
+          </div>
+          <div *ngFor="let col of columnVisibility" class="flex items-center gap-2 py-1">
+            <input
+              type="checkbox"
+              [id]="'col-' + col.field + theme"
+              [checked]="col.visible"
+              (change)="toggleColumnVisibility(col.field, $any($event.target).checked)"
+              class="accent-blue-500 cursor-pointer"
+            />
+            <label
+              [for]="'col-' + col.field + theme"
+              class="text-xs cursor-pointer"
+              [class.text-gray-300]="theme === 'dark'"
+              [class.text-gray-700]="theme === 'light'"
+            >
+              {{ col.headerName }}
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- CSV Download -->
+      <button
+        (click)="downloadCSV()"
+        title="Download CSV"
+        class="p-1.5 rounded transition-colors"
+        [class.text-gray-400]="theme === 'dark'"
+        [class.hover:text-white]="theme === 'dark'"
+        [class.hover:bg-white/10]="theme === 'dark'"
+        [class.text-gray-500]="theme === 'light'"
+        [class.hover:text-gray-900]="theme === 'light'"
+        [class.hover:bg-black/10]="theme === 'light'"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="w-4 h-4"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"
+          />
+        </svg>
+      </button>
+
+      <!-- PDF Download -->
+      <button
+        (click)="downloadPDF()"
+        title="Download PDF"
+        [disabled]="isPdfLoading"
+        class="p-1.5 rounded transition-colors"
+        [class.text-gray-400]="theme === 'dark' && !isPdfLoading"
+        [class.text-gray-600]="isPdfLoading"
+        [class.hover:text-white]="theme === 'dark'"
+        [class.hover:bg-white/10]="theme === 'dark'"
+        [class.text-gray-500]="theme === 'light' && !isPdfLoading"
+        [class.hover:text-gray-900]="theme === 'light'"
+        [class.hover:bg-black/10]="theme === 'light'"
+        [class.cursor-not-allowed]="isPdfLoading"
+        [class.opacity-50]="isPdfLoading"
+      >
+        <svg
+          *ngIf="isPdfLoading"
+          class="w-4 h-4 animate-spin"
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+        >
+          <circle
+            class="opacity-25"
+            cx="12"
+            cy="12"
+            r="10"
+            stroke="currentColor"
+            stroke-width="4"
+          />
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
+        </svg>
+        <svg
+          *ngIf="!isPdfLoading"
+          xmlns="http://www.w3.org/2000/svg"
+          class="w-4 h-4"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"
+          />
+        </svg>
+      </button>
+
+      <!-- Custom Dropdown Filter -->
+      <div *ngIf="filterOptions?.length">
+        <select
+          class="border text-sm rounded px-3 py-1.5 focus:outline-none focus:ring-1 cursor-pointer"
+          [class.bg-gray-800]="theme === 'dark'"
+          [class.border-gray-600]="theme === 'dark'"
+          [class.text-gray-300]="theme === 'dark'"
+          [class.focus:ring-gray-500]="theme === 'dark'"
+          [class.bg-white]="theme === 'light'"
+          [class.border-gray-300]="theme === 'light'"
+          [class.text-gray-700]="theme === 'light'"
+          [class.focus:ring-gray-300]="theme === 'light'"
+          [value]="selectedFilter"
+          (change)="onFilterChange($event)"
+        >
+          <option *ngFor="let option of filterOptions" [value]="option">{{ option }}</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <!-- ✅ outer wrapper clips height, inner wrapper scrolls horizontally -->
+  <div class="w-full" [style.height.px]="tableHeight" style="overflow: hidden; position: relative">
+    <div
+      class="w-full"
+      [style.height.px]="tableHeight + 12"
+      style="overflow-x: auto; overflow-y: hidden"
+    >
+      <div
+        [class]="theme === 'dark' ? 'ag-theme-alpine-dark' : 'ag-theme-alpine-light'"
+        [style.min-width]="isServerSide ? minGridWidth : '100%'"
+        style="height: 100%; width: 100%"
+      >
+        <ag-grid-angular
+          class="w-full h-full"
+          [rowData]="rowData"
+          [columnDefs]="internalColDefs"
+          [gridOptions]="gridOptions"
+          (gridReady)="onGridReady($event)"
+        >
+        </ag-grid-angular>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGINATION -->
+  <div
+    class="flex items-center justify-between pt-2 text-xs border-t mt-0"
+    [class.text-gray-500]="theme === 'dark'"
+    [class.border-white/5]="theme === 'dark'"
+    [class.text-gray-400]="theme === 'light'"
+    [class.border-gray-200]="theme === 'light'"
+  >
+    <div class="flex items-center gap-2">
+      <span>Rows per page:</span>
+      <select
+        (change)="onPageSizeChange($event)"
+        class="border text-xs rounded px-2 py-1 focus:outline-none cursor-pointer"
+        [class.bg-gray-800]="theme === 'dark'"
+        [class.border-white/10]="theme === 'dark'"
+        [class.text-gray-300]="theme === 'dark'"
+        [class.bg-white]="theme === 'light'"
+        [class.border-gray-300]="theme === 'light'"
+        [class.text-gray-700]="theme === 'light'"
+      >
+        <option *ngFor="let size of pageSizeOptions" [value]="size" [selected]="size === pageSize">
+          {{ size }}
+        </option>
+      </select>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <span>{{ pageInfo }}</span>
+
+      <div *ngIf="isServerSide || pageSize <= 10" class="flex items-center gap-0.5">
+        <button
+          (click)="goFirst()"
+          class="px-1.5 py-0.5 transition-colors"
+          [class.hover:text-white]="theme === 'dark'"
+          [class.hover:text-gray-900]="theme === 'light'"
+        >
+          «
+        </button>
+        <button
+          (click)="goPrev()"
+          class="px-1.5 py-0.5 transition-colors"
+          [class.hover:text-white]="theme === 'dark'"
+          [class.hover:text-gray-900]="theme === 'light'"
+        >
+          ‹
+        </button>
+        <span
+          class="px-2"
+          [class.text-gray-400]="theme === 'dark'"
+          [class.text-gray-500]="theme === 'light'"
+        >
+          Page {{ currentPage + 1 }} of {{ totalPages }}
+        </span>
+        <button
+          (click)="goNext()"
+          class="px-1.5 py-0.5 transition-colors"
+          [class.hover:text-white]="theme === 'dark'"
+          [class.hover:text-gray-900]="theme === 'light'"
+        >
+          ›
+        </button>
+        <button
+          (click)="goLast()"
+          class="px-1.5 py-0.5 transition-colors"
+          [class.hover:text-white]="theme === 'dark'"
+          [class.hover:text-gray-900]="theme === 'light'"
+        >
+          »
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
